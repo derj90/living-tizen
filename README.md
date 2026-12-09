@@ -7,3 +7,13 @@ Settings: Update clears any recovery pin and reloads; Previous version pins last
 
 ## 0.4.0
 Local inline SVG brand-style artwork and redesigned tiles, no remote icon services. All previous update, navigation and recovery controls preserved. The visual skin is loaded from the versioned living.js for compatibility with the installed 0.3.0 bootstrap. Brand names belong to their owners.
+
+### Vista previa de control remoto (rama feature/mcp-receiver)
+
+El menú Ajustes incluye Control remoto, desactivado por defecto.
+El receptor usa WSS y admite únicamente las acciones definidas por el protocolo.
+No se guarda la credencial en el repositorio ni en localStorage; se mantiene en memoria durante la sesión.
+La actualización y salida devuelven aceptación, no confirmación de la acción final.
+Esta rama no modifica channel.json ni publica una versión estable.
+Validación: node --check living.js; node test-receiver.cjs; node test-bootstrap.cjs.
+Pendiente: emparejamiento seguro, prueba física en Samsung y conexión del cliente MCP.

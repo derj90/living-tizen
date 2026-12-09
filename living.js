@@ -1,3 +1,49 @@
+(function(root){
+'use strict';
+/* TV-side receiver. Transport and device credential are provided by the
+ * pairing flow; neither is hardcoded. No arbitrary URL, shell or code actions. */
+function createReceiver(options){
+ var socket=null, timer=null, retry=1000, active=false, authenticated=false;
+ var seen=[], allowed={status:1,launch_app:1,update:1,exit:1};
+ function notify(s){if(options.onState)options.onState(s);}
+ function send(o){if(socket&&socket.readyState===1)socket.send(JSON.stringify(o));}
+ function finish(id,result){send({type:'result',id:id,result:result});}
+ function connect(){
+  if(!active)return;
+  socket=new options.WebSocket(options.url);
+  authenticated=false;
+  socket.onopen=function(){send({type:'authenticate',deviceToken:options.deviceToken});};
+  socket.onmessage=function(event){
+   var m;try{m=JSON.parse(event.data);}catch(e){return;}
+   if(m.type==='authenticated'){authenticated=true;retry=1000;notify('connected');return;}
+   if(!authenticated||m.type!=='command'||typeof m.id!=='string'||m.id.length>100)return;
+   if(seen.indexOf(m.id)!==-1)return;
+   seen.push(m.id);if(seen.length>128)seen.shift();
+   if(typeof m.action!=='string'||!Object.prototype.hasOwnProperty.call(allowed,m.action)){
+    finish(m.id,{ok:false,error:'unsupported_action'});return;
+   }
+   var a=m.args||{};
+   if(m.action==='launch_app'&&['youtube','tizentube','netflix','prime','spotify','disney','internet'].indexOf(a.app)===-1){finish(m.id,{ok:false,error:'unsupported_app'});return;}
+   try{
+    if(typeof options.actions[m.action]!=='function'){finish(m.id,{ok:false,error:'unavailable'});return;}
+    options.actions[m.action](a,function(result){finish(m.id,result);});
+   }catch(e){finish(m.id,{ok:false,error:'execution_failed'});}
+  };
+  socket.onclose=function(event){
+   authenticated=false;if(event&&event.code===1008){active=false;notify('authorization_failed');return;}notify('disconnected');
+   if(active){timer=setTimeout(connect,retry);retry=Math.min(retry*2,30000);}
+  };
+  socket.onerror=function(){try{socket.close();}catch(e){}};
+ }
+ return {start:function(){
+  if(active)return;
+  if(!/^wss:\/\//i.test(options.url)||typeof options.deviceToken!=='string'||options.deviceToken.length<32)throw new Error('secure pairing required');
+  active=true;connect();
+ },stop:function(){active=false;clearTimeout(timer);if(socket)socket.close();}};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=createReceiver;else root.createLivingReceiver=createReceiver;
+}(this));
+
 (function(){
 'use strict';
 var grid=document.getElementById('grid'),status=document.getElementById('status'),index=0,apps=[],modules=[],tiles=[],ws=null,waitLaunch=null, settings=false;
@@ -20,10 +66,56 @@ function updateCheck(){if(window.LivingUpdate)window.LivingUpdate.check();else m
 function updateRollback(){if(window.LivingUpdate&&confirm('¿Volver a la última versión de respaldo?'))window.LivingUpdate.rollback();}
 function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.0';}
 
+
+/* Living remote preview: explicit local opt-in; credentials only in memory. */
+var remoteReceiver=null,remoteState='disabled',remoteDialog=null;
+function remoteStop(){if(remoteReceiver){remoteReceiver.stop();remoteReceiver=null;}remoteState='disabled';msg('Control remoto desactivado');render();}
+function remoteActions(){return {
+ status:function(a,done){done({ok:true,connected:true,version:currentVersion(),apps:apps.length,modules:modules.length});},
+ launch_app:function(a,done){
+  var patterns={youtube:/^youtube$/i,netflix:/netflix/i,prime:/prime video/i,spotify:/spotify/i,disney:/disney/i,internet:/internet|browser/i};
+  if(a.app==='tizentube'){
+   if(!mod(/tizentube/i)||!ws||ws.readyState!==1){done({ok:false,error:'module_unavailable'});return;}
+   done({ok:true,accepted:true,confirmed:false});setTimeout(launchTube,200);return;
+  }
+  if(!Object.prototype.hasOwnProperty.call(patterns,a.app)){done({ok:false,error:'unsupported_app'});return;}
+  var app=nativeApp(patterns[a.app]);
+  if(!app){done({ok:false,error:'app_not_found'});return;}
+  try{tizen.application.launch(app.id,function(){done({ok:true,accepted:true});},function(){done({ok:false,error:'launch_failed'});});}catch(e){done({ok:false,error:'launch_failed'});}
+ },
+ update:function(a,done){if(!window.LivingUpdate){done({ok:false,error:'update_unavailable'});return;}done({ok:true,accepted:true,confirmed:false});setTimeout(updateCheck,200);},
+ exit:function(a,done){done({ok:true,accepted:true,confirmed:false});setTimeout(exitTV,200);}
+};}
+function closeRemoteDialog(){if(remoteDialog){remoteDialog.parentNode.removeChild(remoteDialog);remoteDialog=null;}focus(index);}
+function openRemote(){
+ if(remoteReceiver){remoteStop();return;}
+ if(remoteDialog)return;
+ var panel=document.createElement('div');remoteDialog=panel;
+ panel.style.cssText='position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.88)';
+ var form=document.createElement('div');form.style.cssText='width:72vw;padding:4vh;background:#172536;border:2px solid #91b2c9;border-radius:12px;color:white;font-size:2.5vh';
+ var heading=document.createElement('h2');heading.textContent='Control remoto · prueba';form.appendChild(heading);
+ var note=document.createElement('p');note.textContent='Conecta solo con tu servidor privado. La credencial no se guarda al cerrar Living.';form.appendChild(note);
+ var endpoint=document.createElement('input');endpoint.type='url';endpoint.placeholder='wss://servidor.workers.dev/tv';endpoint.autocapitalize='none';endpoint.autocomplete='off';
+ var secret=document.createElement('input');secret.type='password';secret.placeholder='Credencial del dispositivo';secret.autocomplete='off';
+ [endpoint,secret].forEach(function(el){el.style.cssText='display:block;width:100%;padding:1.5vh;margin:1.5vh 0;font-size:2.6vh';form.appendChild(el);});
+ var error=document.createElement('p');form.appendChild(error);
+ var go=document.createElement('button');go.textContent='Conectar';var cancel=document.createElement('button');cancel.textContent='Cancelar';
+ [go,cancel].forEach(function(el){el.style.cssText='padding:1.5vh;font-size:2.5vh;margin-right:2vw';form.appendChild(el);});
+ go.onclick=function(){
+  var url=endpoint.value.trim(),credential=secret.value.trim();
+  if(!/^wss:\/\/[a-z0-9.-]+\.workers\.dev\/tv$/i.test(url)||!/^[a-f0-9]{64}$/i.test(credential)){error.textContent='Revisa la dirección y la credencial.';return;}
+  secret.value='';closeRemoteDialog();
+  try{remoteReceiver=window.createLivingReceiver({WebSocket:window.WebSocket,url:url,deviceToken:credential,actions:remoteActions(),onState:function(s){remoteState=s;msg(s==='connected'?'Control remoto conectado':s==='authorization_failed'?'Credencial rechazada':'Control remoto desconectado');}});remoteState='connecting';remoteReceiver.start();render();msg('Conectando control remoto…');}catch(e){remoteReceiver=null;remoteState='disabled';msg('No se pudo conectar');}
+ };
+ cancel.onclick=closeRemoteDialog;panel.appendChild(form);document.body.appendChild(panel);endpoint.focus();
+ var controls=[endpoint,secret,go,cancel];
+ panel.addEventListener('keydown',function(e){var k=e.keyCode;if(k===10009||k===27){e.preventDefault();closeRemoteDialog();return;}if(k===38||k===40){e.preventDefault();var n=controls.indexOf(document.activeElement);controls[Math.max(0,Math.min(3,n+(k===40?1:-1)))].focus();}if(k===13&&document.activeElement===go){e.preventDefault();go.click();}else if(k===13&&document.activeElement===cancel){e.preventDefault();cancel.click();}});
+}
+
 function tile(label,mark,cls,desc,fn){return {label:label,mark:mark,cls:cls,desc:desc,run:fn};}
-function render(){tiles=settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}
+function render(){tiles=settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback),tile('Control remoto','⌁','tools',remoteReceiver?'Desactivar conexión':'Conectar con credencial',openRemote)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}
 function focus(i){index=Math.max(0,Math.min(tiles.length-1,i));for(var j=0;j<grid.children.length;j++)grid.children[j].classList.toggle('selected',j===index);}
-document.addEventListener('keydown',function(e){var k=e.keyCode;if(k===37){focus(index-1);}else if(k===39){focus(index+1);}else if(k===38){focus(index-4);}else if(k===40){focus(index+4);}else if(k===13){tiles[index].run();}else if(k===10009||k===27||k===403){goBack();}else{return;}e.preventDefault();});
+document.addEventListener('keydown',function(e){if(remoteDialog)return;var k=e.keyCode;if(k===37){focus(index-1);}else if(k===39){focus(index+1);}else if(k===38){focus(index-4);}else if(k===40){focus(index+4);}else if(k===13){tiles[index].run();}else if(k===10009||k===27||k===403){goBack();}else{return;}e.preventDefault();});
 render();
 if(window.LivingUpdate)window.LivingUpdate.ready();
 try{tizen.application.getAppsInfo(function(list){apps=list;msg('Aplicaciones detectadas: '+list.length);render();},function(){msg('No se pudieron consultar aplicaciones');});}catch(e){msg('Vista previa: sin acceso al televisor');}
