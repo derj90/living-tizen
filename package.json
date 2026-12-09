@@ -1,0 +1,13 @@
+{
+  "name": "living-tizen",
+  "version": "0.1.0",
+  "packageType": "app",
+  "appName": "Living",
+  "description": "A simple TV launcher with remote navigation.",
+  "appPath": "index.html",
+  "keys": [
+    "ColorF0Red",
+    "ColorF1Green"
+  ],
+  "license": "MIT"
+}
