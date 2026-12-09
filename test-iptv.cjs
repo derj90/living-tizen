@@ -82,3 +82,16 @@ ordered.setItem(pk,'{"iptvLayout":"rows"}');assert.equal(c.seedIPTVOrder(ordered
 assert.equal(c.seedIPTVOrder(p),'profiles');assert.equal(c.seedIPTVOrder(multi),'profiles');
 assert.equal(JSON.parse(c.localStorage.getItem(pk)).iptvLayout,'browser');
 console.log('PASS: native channel browser layout, group ordering, alphabetical channels, preserves other preferences');
+
+const nk='stremiok.iptv.playlists',nlist=JSON.parse(c.localStorage.getItem(nk));
+assert.equal(nlist.length,7);
+assert.equal(nlist.filter(x=>x.url.includes('/catalog/')).length,6);
+assert.ok(nlist.find(x=>x.id==='plivingplexmx').url.includes('plex_mx.m3u'));
+assert.equal(c.seedNormalized(c.localStorage),'existing');
+const customNorm=storage({[nk]:JSON.stringify([{id:'mine',url:'https://example.org/a.m3u'},{id:'plivingspa',url:'https://iptv-org.github.io/iptv/languages/spa.m3u',off:true},{id:'plivingtdt',url:'https://www.tdtchannels.com/lists/tv.m3u8',genres:['x']}])});
+assert.equal(c.seedNormalized(customNorm),'seeded');
+let norm=JSON.parse(customNorm.getItem(nk));assert.equal(norm[0].url,'https://example.org/a.m3u');assert.equal(norm[1].off,true);assert.ok(norm[1].url.endsWith('/catalog/spa.m3u'));assert.ok(norm[2].url.endsWith('/tv.m3u8'));
+assert.equal(c.restoreOriginals(customNorm),true);assert.equal(JSON.parse(customNorm.getItem(nk))[1].url,'https://iptv-org.github.io/iptv/languages/spa.m3u');
+assert.equal(c.seedNormalized(customNorm),'existing');
+assert.equal(c.seedNormalized(p),'profiles');assert.equal(c.seedNormalized(multi),'profiles');
+console.log('PASS: normalize six managed lists, preserve ids/custom choices, rollback original URLs');

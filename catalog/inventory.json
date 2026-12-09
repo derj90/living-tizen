@@ -1,0 +1,92 @@
+{
+  "cl": {
+    "source_entries": 369,
+    "published": 366,
+    "duplicate_entries": 0,
+    "not_mirrored": 3,
+    "groups": {
+      "07 · Chile": 366
+    }
+  },
+  "tdt": {
+    "source_entries": 574,
+    "published": 568,
+    "duplicate_entries": 0,
+    "not_mirrored": 6,
+    "groups": {
+      "02 · Animación e infantiles": 9,
+      "08 · Deportes": 20,
+      "09 · Música": 57,
+      "10 · Noticias": 15,
+      "12 · TV general": 403,
+      "14 · Religión": 18,
+      "16 · Otros": 46
+    }
+  },
+  "spa": {
+    "source_entries": 2462,
+    "published": 2458,
+    "duplicate_entries": 0,
+    "not_mirrored": 4,
+    "groups": {
+      "01 · Series 24/7": 18,
+      "02 · Animación e infantiles": 79,
+      "03 · Series y novelas": 71,
+      "04 · Cine": 94,
+      "05 · Comedia": 10,
+      "06 · Entretenimiento": 197,
+      "07 · Chile": 183,
+      "08 · Deportes": 83,
+      "09 · Música": 166,
+      "10 · Noticias": 108,
+      "11 · Cultura y documentales": 129,
+      "12 · TV general": 826,
+      "13 · Estilo de vida": 45,
+      "14 · Religión": 176,
+      "16 · Otros": 273
+    }
+  },
+  "samsung": {
+    "source_entries": 195,
+    "published": 195,
+    "duplicate_entries": 0,
+    "not_mirrored": 0,
+    "groups": {
+      "02 · Animación e infantiles": 19,
+      "03 · Series y novelas": 26,
+      "04 · Cine": 37,
+      "05 · Comedia": 7,
+      "06 · Entretenimiento": 30,
+      "08 · Deportes": 16,
+      "09 · Música": 25,
+      "10 · Noticias": 14,
+      "11 · Cultura y documentales": 16,
+      "13 · Estilo de vida": 5
+    }
+  },
+  "series": {
+    "source_entries": 18,
+    "published": 18,
+    "duplicate_entries": 0,
+    "not_mirrored": 0,
+    "groups": {
+      "01 · Series 24/7": 18
+    }
+  },
+  "fun": {
+    "source_entries": 22,
+    "published": 22,
+    "duplicate_entries": 0,
+    "not_mirrored": 0,
+    "groups": {
+      "02 · Animación e infantiles": 4,
+      "03 · Series y novelas": 3,
+      "04 · Cine": 5,
+      "05 · Comedia": 3,
+      "06 · Entretenimiento": 3,
+      "07 · Chile": 1,
+      "09 · Música": 2,
+      "13 · Estilo de vida": 1
+    }
+  }
+}

@@ -131,6 +131,50 @@ function seedIPTVOrder(storage){
   storage.setItem(marker,'1');return 'seeded';
  }catch(e){return 'unavailable';}
 }
+// Normalize only Living-managed playlist URLs; keep their ids and all other settings.
+function seedNormalized(storage){
+ var key='stremiok.iptv.playlists',marker='living.iptv.normalized.v1',backup='living.iptv.originals.v1';
+ try{
+  if(storage.getItem(marker))return 'existing';
+  var profiles=JSON.parse(storage.getItem('stremiok.profiles')||'null');
+  if(profiles&&(!Array.isArray(profiles.list)||profiles.list.length!==1||profiles.list[0].slot!==''||profiles.list[0].kids))return 'profiles';
+  var list=JSON.parse(storage.getItem(key)||'[]');
+  if(!Array.isArray(list))return 'unavailable';
+  var base='https://raw.githubusercontent.com/derj90/living-tizen/main/';
+  var map={
+   plivingcl:['https://www.m3u.cl/lista/CL.m3u','cl'],
+   plivingtdt:['https://www.tdtchannels.com/lists/tv.m3u8','tdt'],
+   plivingspa:['https://iptv-org.github.io/iptv/languages/spa.m3u','spa'],
+   plivingsamsunges:['https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_es.m3u','samsung'],
+   plivingseries:[base+'series-247.m3u','series'],
+   plivingfun:[base+'entretenimiento.m3u','fun']
+  };
+  var saved=[];
+  list.forEach(function(p){
+   var m=p&&map[p.id];if(!m||p.url!==m[0]||p.genres)return;
+   saved.push({id:p.id,url:p.url,normalized:base+'catalog/'+m[1]+'.m3u'});
+   p.url=base+'catalog/'+m[1]+'.m3u';
+  });
+  var tk='stremiok.iptv.tidy',tidy=JSON.parse(storage.getItem(tk)||'{}');
+  if(!tidy||typeof tidy!=='object'||Array.isArray(tidy))return 'unavailable';
+  storage.setItem(backup,JSON.stringify({lists:saved,countries:tidy.countries||[]}));
+  tidy.countries=['01','02','03','04','05','06','07','08','09','10','11','12'];
+  storage.setItem(tk,JSON.stringify(tidy));
+  storage.setItem(key,JSON.stringify(list));
+  storage.setItem(marker,'1');return 'seeded';
+ }catch(e){return 'unavailable';}
+}
+function restoreOriginals(storage){
+ try{
+  var key='stremiok.iptv.playlists',bk=JSON.parse(storage.getItem('living.iptv.originals.v1')||'null');
+  if(!bk||!Array.isArray(bk.lists))return false;
+  var list=JSON.parse(storage.getItem(key)||'[]');if(!Array.isArray(list))return false;
+  list.forEach(function(p){bk.lists.some(function(b){if(p.id===b.id&&p.url===b.normalized){p.url=b.url;return true;}return false;});});
+  var tk='stremiok.iptv.tidy',tidy=JSON.parse(storage.getItem(tk)||'{}');tidy.countries=bk.countries||[];
+  storage.setItem(key,JSON.stringify(list));storage.setItem(tk,JSON.stringify(tidy));storage.setItem('living.iptv.normalized.v1','restored');return true;
+ }catch(e){return false;}
+}
+function restoreIPTV(){if(confirm('¿Restaurar las listas IPTV originales?'))msg(restoreOriginals(localStorage)?'Listas originales restauradas. Abre IPTV.':'No hay copia de las listas originales');}
 function launchPluto(){
  if(nativeApp(/pluto/i)){launchNative(/pluto/i);return;}
  msg('Pluto TV no está instalado. Los canales están en IPTV.');
@@ -153,6 +197,7 @@ function launchStremio(){
   seedMoreCatalogs(localStorage);
   seedVod(localStorage);
   seedIPTVOrder(localStorage);
+  seedNormalized(localStorage);
  }
  try{(m.keys||[]).forEach(function(k){try{tizen.tvinputdevice.registerKey(k);}catch(e){}});}catch(e){}
  if(send(5,m)){
@@ -167,10 +212,10 @@ function backToBrew(){if(!setStart(false))return;msg('Volviendo a TizenBrew. Si 
 function goBack(){settings=!settings;index=0;render();}
 function updateCheck(){if(window.LivingUpdate)window.LivingUpdate.check();else msg('El canal estable no está activo');}
 function updateRollback(){if(window.LivingUpdate&&confirm('¿Volver a la última versión de respaldo?'))window.LivingUpdate.rollback();}
-function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.12';}
+function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.13';}
 
 function tile(label,mark,cls,desc,fn){return {label:label,mark:mark,cls:cls,desc:desc,run:fn};}
-function render(){tiles=settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback),tile('Pluto TV','▶','iptv','Abrir catálogo completo',launchPluto)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('IPTV','▣','iptv',mod(/stremiok/i)?'StremioK · Series 24/7 y TV en directo':'Instalar StremioK',launchStremio),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';grid.className=settings?'grid':'grid living-home';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}
+function render(){tiles=settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback),tile('Pluto TV','▶','iptv','Abrir catálogo completo',launchPluto),tile('Restaurar IPTV','↶','tools','Volver a las listas originales',restoreIPTV)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('IPTV','▣','iptv',mod(/stremiok/i)?'StremioK · Series 24/7 y TV en directo':'Instalar StremioK',launchStremio),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';grid.className=settings?'grid':'grid living-home';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}
 function focus(i){index=Math.max(0,Math.min(tiles.length-1,i));for(var j=0;j<grid.children.length;j++)grid.children[j].classList.toggle('selected',j===index);}
 document.addEventListener('keydown',function(e){var k=e.keyCode;if(k===37){focus(index-1);}else if(k===39){focus(index+1);}else if(k===38){focus(index-(settings?4:5));}else if(k===40){focus(index+(settings?4:5));}else if(k===13){tiles[index].run();}else if(k===10009||k===27||k===403){goBack();}else{return;}e.preventDefault();});
 render();
