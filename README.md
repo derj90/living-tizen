@@ -16,3 +16,6 @@ TizenTube defaults to the patched module. Ordinary Return is preserved; Return w
 
 ## 0.4.3
 Restores the known working 0.4.0 menu and original installed TizenTube launch path. Removes experimental Return navigation from the stable channel following a reported black screen. No autolaunch changes. Cold-start behavior of TizenBrew itself remains separate and requires physical TV verification.
+
+## 0.4.4
+Adds the IPTV tile in Living. Opens the installed StremioK module or requests its installation through TizenBrew. On first launch from Living, an empty single/default profile receives two public M3U sources (M3U.CL Chile and TDTChannels); existing playlists and multiple/kids profiles are not changed. The one-time marker respects later deletion. Seeding is restricted to the shared TizenBrew origin and StremioK 2.4.x. No account credentials or paid services are included. Regional availability and individual streams vary. Physical TV validation pending. Tests: node test-iptv.cjs; node test-bootstrap.cjs.
