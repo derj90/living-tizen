@@ -70,3 +70,15 @@ custom.setItem(ak,'[]');assert.equal(c.seedVod(custom),'existing');assert.equal(
 assert.equal(c.seedVod(p),'profiles');assert.equal(c.seedVod(multi),'profiles');
 assert.equal(JSON.parse(c.localStorage.getItem(ak)).length,4);
 console.log('PASS: VOD addon defaults, existing choices and profile preservation');
+
+const pk='stremiok.prefs',tk='stremiok.iptv.tidy';
+const ordered=storage({[pk]:'{"language":"es","iptvLayout":"rows"}',[tk]:'{"merge":"off","hide":["test"]}'});
+assert.equal(c.seedIPTVOrder(ordered),'seeded');
+let prefs=JSON.parse(ordered.getItem(pk)),tidy=JSON.parse(ordered.getItem(tk));
+assert.equal(prefs.iptvLayout,'browser');assert.equal(prefs.liveTabs,'iptv');
+assert.equal(prefs.language,'es');assert.equal(tidy.sort,'az');assert.deepEqual(tidy.hide,['test']);
+assert.equal(tidy.countries.length,12);assert.equal(tidy.countries[0],'SERIES');
+ordered.setItem(pk,'{"iptvLayout":"rows"}');assert.equal(c.seedIPTVOrder(ordered),'existing');assert.equal(JSON.parse(ordered.getItem(pk)).iptvLayout,'rows');
+assert.equal(c.seedIPTVOrder(p),'profiles');assert.equal(c.seedIPTVOrder(multi),'profiles');
+assert.equal(JSON.parse(c.localStorage.getItem(pk)).iptvLayout,'browser');
+console.log('PASS: native channel browser layout, group ordering, alphabetical channels, preserves other preferences');

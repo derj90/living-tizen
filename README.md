@@ -40,3 +40,6 @@ Adds two live upstream M3U catalogs to the same StremioK IPTV browser: Plex Mexi
 
 ## 0.4.11
 Adds Public Domain Movies (official Stremio addon) and Internet Archive Movies & Shows as VOD addons in the same StremioK default profile. Preserves all previously installed addons and IPTV lists, including Cinemeta/OpenSubtitles defaults when no list was saved. The official manifest and 34-item first catalog page responded from the home PC; a sample public-domain film MP4 from Archive.org returned HTTP 206. Series playback, other titles, audio languages and Samsung playback remain unverified. These are public-domain/archive sources, not a comprehensive modern film/series subscription.
+
+## 0.4.12
+Configures StremioK's supported native three-pane IPTV browser rather than the default poster rows. Sports and radio are included in IPTV. Uses the existing group-priority setting to prioritize series, animation, kids, comedy, movies, cine, comedia, humor, music, sports, news and classic groups, and alphabetical channel sorting. Retains every playlist, existing favorites, other preferences, and future user changes after the one-time migration. Provider-specific group names and duplicate sources remain; no claim of a normalized or fully verified catalog. Physical TV appearance still requires verification.

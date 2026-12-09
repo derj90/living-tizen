@@ -110,6 +110,27 @@ function seedVod(storage){
   storage.setItem(marker,'1');return 'seeded';
  }catch(e){return 'unavailable';}
 }
+// Use StremioK's native channel browser and supported group-order preferences.
+function seedIPTVOrder(storage){
+ var marker='living.iptv.order.v1';
+ try{
+  if(storage.getItem(marker))return 'existing';
+  var profiles=JSON.parse(storage.getItem('stremiok.profiles')||'null');
+  if(profiles&&(!Array.isArray(profiles.list)||profiles.list.length!==1||profiles.list[0].slot!==''||profiles.list[0].kids))return 'profiles';
+  var pk='stremiok.prefs',tk='stremiok.iptv.tidy';
+  var prefs=JSON.parse(storage.getItem(pk)||'{}'),tidy=JSON.parse(storage.getItem(tk)||'{}');
+  if(!prefs||typeof prefs!=='object'||Array.isArray(prefs)||!tidy||typeof tidy!=='object'||Array.isArray(tidy))return 'unavailable';
+  prefs.iptvLayout='browser';
+  prefs.radioLayout='browser';
+  prefs.sportLayout='browser';
+  prefs.liveTabs='iptv';
+  tidy.countries=['SERIES','ANIMATION','KIDS','COMEDY','MOVIES','CINE','COMEDIA','HUMOR','MUSIC','SPORTS','NEWS','CLASSIC'];
+  tidy.sort='az';
+  storage.setItem(pk,JSON.stringify(prefs));
+  storage.setItem(tk,JSON.stringify(tidy));
+  storage.setItem(marker,'1');return 'seeded';
+ }catch(e){return 'unavailable';}
+}
 function launchPluto(){
  if(nativeApp(/pluto/i)){launchNative(/pluto/i);return;}
  msg('Pluto TV no está instalado. Los canales están en IPTV.');
@@ -131,6 +152,7 @@ function launchStremio(){
   seedSeries(localStorage);
   seedMoreCatalogs(localStorage);
   seedVod(localStorage);
+  seedIPTVOrder(localStorage);
  }
  try{(m.keys||[]).forEach(function(k){try{tizen.tvinputdevice.registerKey(k);}catch(e){}});}catch(e){}
  if(send(5,m)){
@@ -145,7 +167,7 @@ function backToBrew(){if(!setStart(false))return;msg('Volviendo a TizenBrew. Si 
 function goBack(){settings=!settings;index=0;render();}
 function updateCheck(){if(window.LivingUpdate)window.LivingUpdate.check();else msg('El canal estable no está activo');}
 function updateRollback(){if(window.LivingUpdate&&confirm('¿Volver a la última versión de respaldo?'))window.LivingUpdate.rollback();}
-function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.11';}
+function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.12';}
 
 function tile(label,mark,cls,desc,fn){return {label:label,mark:mark,cls:cls,desc:desc,run:fn};}
 function render(){tiles=settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback),tile('Pluto TV','▶','iptv','Abrir catálogo completo',launchPluto)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('IPTV','▣','iptv',mod(/stremiok/i)?'StremioK · Series 24/7 y TV en directo':'Instalar StremioK',launchStremio),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';grid.className=settings?'grid':'grid living-home';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}
