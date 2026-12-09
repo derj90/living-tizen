@@ -13,7 +13,7 @@ const p=storage({'stremiok.profiles':JSON.stringify({list:[{slot:'',kids:true}]}
 const multi=storage({'stremiok.profiles':JSON.stringify({list:[{slot:''},{slot:'p2'}]})});assert.equal(c.seedIPTV(multi),'profiles');
 c.launchStremio();assert.equal(events[0][0],10);assert.equal(events[0][1].module,'npm/stremiok');timers.shift()();assert.equal(events[1][0],4);
 installed={fullName:'npm/stremiok',version:'2.4.23',packageType:'app',appPath:'http://127.0.0.1:8081/module/npm%2Fstremiok/tizenbrew.html',keys:['Guide'],serviceFile:'service/index.js'};
-c.launchStremio();assert.equal(events[2][0],5);assert.equal(events[2][1],installed);assert.equal(keys[0],'Guide');assert.equal(JSON.parse(c.localStorage.getItem(k)).length,5);timers.shift()();assert.equal(c.location.href,installed.appPath);
+c.launchStremio();assert.equal(events[2][0],5);assert.equal(events[2][1],installed);assert.equal(keys[0],'Guide');assert.equal(JSON.parse(c.localStorage.getItem(k)).length,7);timers.shift()();assert.equal(c.location.href,installed.appPath);
 console.log('PASS: seed 2 playlists, preserve existing/deleted lists, protect profile boundaries, install, launch and keys');
 
 assert.equal(c.seedEntertainment(b),'seeded');
@@ -46,3 +46,13 @@ assert.equal(c.seedSeries(b),'existing');
 b.setItem(k,existing);assert.equal(c.seedSeries(b),'existing');assert.equal(b.getItem(k),existing);
 assert.equal(c.seedSeries(p),'profiles');assert.equal(c.seedSeries(multi),'profiles');
 console.log('PASS: 18 IPTV series in one group, migration and existing settings preserved');
+
+const extra=storage({[k]:existing});
+assert.equal(c.seedMoreCatalogs(extra),'seeded');
+assert.equal(JSON.parse(extra.getItem(k)).length,3);
+assert.equal(JSON.parse(extra.getItem(k))[0].id,'mine');
+assert.equal(c.seedMoreCatalogs(extra),'existing');
+assert.equal(JSON.parse(extra.getItem(k)).length,3);
+extra.setItem(k,existing);assert.equal(c.seedMoreCatalogs(extra),'existing');assert.equal(extra.getItem(k),existing);
+assert.equal(c.seedMoreCatalogs(p),'profiles');assert.equal(c.seedMoreCatalogs(multi),'profiles');
+console.log('PASS: two additional FAST catalogs, no duplicates, user choices preserved');

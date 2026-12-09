@@ -34,3 +34,6 @@ Adds the entire live Spanish-language IPTV-org playlist (2,462 entries when coun
 
 ## 0.4.9
 Removes the separate Series 24/7 browser submenu. Adds the 18 corresponding public Pluto TV LATAM channels to StremioK as a single M3U group named Series 24/7, using URLs from IPTV-org's Spanish playlist. Each official channel page and the corresponding HLS master and media playlist responded from the home PC; physical Samsung playback is not verified. The third-party upstream redirects may change or fail, and regional availability may vary. No tokens or session URLs are stored. All existing playlists and user settings are preserved.
+
+## 0.4.10
+Adds two live upstream M3U catalogs to the same StremioK IPTV browser: Plex Mexico (277 entries) and Samsung TV Plus Spain (195 entries) via BuddyChewChew/app-m3u-generator. Counts as of 2026-12-09, not unique or guaranteed playable. Seven sampled HLS responses succeeded on the home PC; Plex Mr. Bean returned 404. Catalog regions and individual channel audio may differ. Existing lists are preserved. No separate app, server or account required for the playlist integration. FastChannels is a server-based aggregator and was not installed. IPTVListaLibre and Nexonic were reviewed but not added in this release to avoid further redundant catalogs.
