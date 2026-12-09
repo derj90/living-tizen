@@ -1,6 +1,6 @@
 {
   "name": "living-tizen",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packageType": "app",
   "appName": "Living",
   "description": "A simple TV launcher with remote navigation.",
