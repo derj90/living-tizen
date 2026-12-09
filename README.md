@@ -7,3 +7,6 @@ Settings: Update clears any recovery pin and reloads; Previous version pins last
 
 ## 0.4.0
 Local inline SVG brand-style artwork and redesigned tiles, no remote icon services. All previous update, navigation and recovery controls preserved. The visual skin is loaded from the versioned living.js for compatibility with the installed 0.3.0 bootstrap. Brand names belong to their owners.
+
+## 0.4.1
+Adds an opt-in TizenTube return-gesture trial in Settings. Normal TizenTube remains unchanged. The trial loads a pinned GPL-3.0 fork bundle; short Return stays native and repeated Return held for 1.1 seconds navigates to the installed v0.3.0 Living bootstrap. Source: https://github.com/derj90/living-tizentube/tree/living-return. Physical remote and navigation still require on-TV validation.
