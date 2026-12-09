@@ -1,0 +1,112 @@
+diff --git a/tizenbrew-app/TizenBrew/service-nextgen/service/index.js b/tizenbrew-app/TizenBrew/service-nextgen/service/index.js
+index 3e31400..f20593d 100644
+--- a/tizenbrew-app/TizenBrew/service-nextgen/service/index.js
++++ b/tizenbrew-app/TizenBrew/service-nextgen/service/index.js
+@@ -57,6 +57,8 @@ module.exports.onStart = function () {
+     };
+ 
+     const services = new Map();
++    const startupDelivery = require('./utils/startupDelivery.js')();
++    services.set('startupDelivery', startupDelivery);
+     const queuedEvents = [];
+     let modulesCache = null;
+ 
+@@ -169,6 +171,7 @@ module.exports.onStart = function () {
+                     break;
+                 }
+                 case Events.ReLaunchInDebug: {
++                    startupDelivery.begin(wsConn);
+                     setTimeout(() => {
+                         createAdbConnection(payload.tvIP, currentModule);
+                     }, 1000);
+@@ -273,6 +276,7 @@ module.exports.onStart = function () {
+                 case Events.Ready: {
+                     wsConn.isReady = true;
+                     services.set('wsConn', wsConn);
++                    startupDelivery.ready(wsConn);
+                     break;
+                 }
+                 default: {
+diff --git a/tizenbrew-app/TizenBrew/service-nextgen/service/test-startup-delivery.cjs b/tizenbrew-app/TizenBrew/service-nextgen/service/test-startup-delivery.cjs
+new file mode 100644
+index 0000000..e855fa7
+--- /dev/null
++++ b/tizenbrew-app/TizenBrew/service-nextgen/service/test-startup-delivery.cjs
+@@ -0,0 +1,10 @@
++const assert = require('assert');
++const make = require('./utils/startupDelivery.js');
++function connection(state = 1) { return { connection: {readyState: state}, received: [], send(x){this.received.push(x);} }; }
++const evt = {type:9,payload:{type:'autolaunch',module:'Living'}};
++let d=make(), old=connection(), fresh=connection();
++d.begin(old);d.publish(evt);d.ready(old);assert.equal(old.received.length,0);d.ready(fresh);assert.deepStrictEqual(fresh.received,[evt]);d.ready(fresh);assert.equal(fresh.received.length,1);
++d=make();old=connection();fresh=connection();d.begin(old);d.ready(fresh);d.publish(evt);assert.deepStrictEqual(fresh.received,[evt]);
++d=make();old=connection();fresh=connection(3);d.begin(old);d.ready(fresh);d.publish(evt);assert.equal(fresh.received.length,0);let next=connection();d.ready(next);assert.deepStrictEqual(next.received,[evt]);
++d=make();old=connection();fresh=connection();d.begin(old);d.publish(evt);d.begin(fresh);next=connection();d.ready(next);assert.equal(next.received.length,0);
++console.log('PASS: startup event early/late, stale UI rejected, duplicate Ready, disconnected socket, new startup reset');
+diff --git a/tizenbrew-app/TizenBrew/service-nextgen/service/utils/debugger.js b/tizenbrew-app/TizenBrew/service-nextgen/service/utils/debugger.js
+index 9f41ff6..04c756b 100644
+--- a/tizenbrew-app/TizenBrew/service-nextgen/service/utils/debugger.js
++++ b/tizenbrew-app/TizenBrew/service-nextgen/service/utils/debugger.js
+@@ -65,32 +65,20 @@ function startDebugging(port, queuedEvents, clientConn, ip, mdl, inDebug, appCon
+             });
+ 
+             if (!isAnotherApp) {
+-                const clientConnection = clientConn.get('wsConn');
++                let payload = null;
+                 if (appControlData.module) {
+-                    const data = clientConnection.Event(Events.CanLaunchModules, {
+-                        type: 'appControl',
+-                        module: appControlData.module,
+-                        args: appControlData.args
+-                    });
+-                    sendClientInformation(clientConn, data);
++                    payload = { type: 'appControl', module: appControlData.module, args: appControlData.args };
+                 } else {
+                     const config = readConfig();
+                     if (config.autoLaunchModule) {
+-                        const data = clientConnection.Event(Events.CanLaunchModules, {
+-                            type: 'autolaunch',
+-                            module: config.autoLaunchModule
+-                        });
+-
+-                        sendClientInformation(clientConn, data);
+-
+-                    } else {
+-                        const data = clientConnection.Event(Events.CanLaunchModules, null);
+-                        sendClientInformation(clientConn, data);
++                        payload = { type: 'autolaunch', module: config.autoLaunchModule };
+                     }
+                 }
++                inDebug.webDebug = true;
++                clientConn.get('startupDelivery').publish({ type: Events.CanLaunchModules, payload });
++                appControlData.module = null;
++                appControlData.args = null;
+             }
+-            if (!isAnotherApp) inDebug.webDebug = true;
+-            appControlData = null;
+         }).on('error', (err) => {
+             if (attempts >= 15) {
+                 if (!isAnotherApp) {
+diff --git a/tizenbrew-app/TizenBrew/service-nextgen/service/utils/startupDelivery.js b/tizenbrew-app/TizenBrew/service-nextgen/service/utils/startupDelivery.js
+new file mode 100644
+index 0000000..50e6122
+--- /dev/null
++++ b/tizenbrew-app/TizenBrew/service-nextgen/service/utils/startupDelivery.js
+@@ -0,0 +1,17 @@
++'use strict';
++// Deliver the startup event only after the replacement UI confirms Ready.
++module.exports = function () {
++    let previous = null, target = null, pending = null;
++    function flush() {
++        if (!pending || !target || target === previous ||
++            !target.connection || target.connection.readyState !== 1) return false;
++        try { target.send(pending); } catch (e) { return false; }
++        pending = null;
++        return true;
++    }
++    return {
++        begin(oldConnection) { previous = oldConnection; target = null; pending = null; },
++        ready(connection) { if (connection !== previous) { target = connection; flush(); } },
++        publish(event) { pending = event; flush(); }
++    };
++};
