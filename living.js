@@ -42,6 +42,23 @@ function seedEntertainment(storage){
   storage.setItem(marker,'1');return 'seeded';
  }catch(e){return 'unavailable';}
 }
+// Install the full Spanish-language upstream playlist once; do not overwrite existing lists.
+function seedFullSpanish(storage){
+ var key='stremiok.iptv.playlists', marker='living.iptv.spanish.v1';
+ try{
+  if(storage.getItem(marker))return 'existing';
+  var profiles=JSON.parse(storage.getItem('stremiok.profiles')||'null');
+  if(profiles&&(!Array.isArray(profiles.list)||profiles.list.length!==1||profiles.list[0].slot!==''||profiles.list[0].kids))return 'profiles';
+  var raw=storage.getItem(key), list=raw===null?[]:JSON.parse(raw);
+  if(!Array.isArray(list))return 'existing';
+  var url='https://iptv-org.github.io/iptv/languages/spa.m3u';
+  if(!list.some(function(p){return p&&p.url===url;})){
+   list.push({id:'plivingspa',name:'IPTV-org · Español (catálogo completo)',url:url});
+   storage.setItem(key,JSON.stringify(list));
+  }
+  storage.setItem(marker,'1');return 'seeded';
+ }catch(e){return 'unavailable';}
+}
 var seriesChannels=[
  ['Hey Arnold!','30117'],['South Park','28880'],['Bob Esponja','31869'],['Rugrats','30607'],['Avatar: Aang','29662'],['Naruto','30606'],['Kenan y Kel','19171'],['iCarly','30122'],['Daria','28893'],['Nickelodeon clásico','31736'],['One Piece','31323'],['Las Tortugas Ninja','31171'],['MacGyver','30345'],['Star Trek','28753'],['CSI: Miami','19723'],['NCIS','19701'],['Series Retro','29380'],['Misterios sin resolver','30577']
 ];
@@ -72,6 +89,7 @@ function launchStremio(){
  if(/^http:\/\/127\.0\.0\.1:8081\/module\/npm%2Fstremiok(?:%40[^/]+)?\//i.test(m.appPath)&&location.origin==='http://127.0.0.1:8081'&&/^2\.4\./.test(m.version||'')){
   result=seedIPTV(localStorage);
   seedEntertainment(localStorage);
+  seedFullSpanish(localStorage);
  }
  try{(m.keys||[]).forEach(function(k){try{tizen.tvinputdevice.registerKey(k);}catch(e){}});}catch(e){}
  if(send(5,m)){
@@ -86,7 +104,7 @@ function backToBrew(){if(!setStart(false))return;msg('Volviendo a TizenBrew. Si 
 function goBack(){if(series){series=false;settings=false;}else{settings=!settings;}index=0;render();}
 function updateCheck(){if(window.LivingUpdate)window.LivingUpdate.check();else msg('El canal estable no está activo');}
 function updateRollback(){if(window.LivingUpdate&&confirm('¿Volver a la última versión de respaldo?'))window.LivingUpdate.rollback();}
-function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.7';}
+function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.8';}
 
 function tile(label,mark,cls,desc,fn){return {label:label,mark:mark,cls:cls,desc:desc,run:fn};}
 function render(){tiles=series?seriesTiles():settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback),tile('Pluto TV','▶','iptv','Abrir catálogo completo',launchPluto)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('IPTV','▣','iptv',mod(/stremiok/i)?'StremioK · televisión en directo':'Instalar StremioK',launchStremio),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Series 24/7','▶','iptv','Canales dedicados a tus series',openSeries),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=series?'Series 24/7 · '+(seriesPage+1)+'/2 · Atrás para volver':settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';grid.className=settings?'grid':'grid living-home';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}

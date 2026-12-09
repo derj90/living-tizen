@@ -28,3 +28,6 @@ Adds a Series 24/7 submenu of ten official Pluto TV LATAM channel pages. Each wa
 
 ## 0.4.7
 Cross-referenced IPTV-org Spanish playlist with animation, classic, comedy, series, movies, entertainment and kids categories. Expanded the entertainment playlist from 12 to 22 entries; ten new HLS manifests returned valid responses from the home PC on 2026-12-09. Expanded official Pluto LATAM shortcuts from ten to eighteen, arranged in two pages (nine channels and a page switch). Eight new official channel pages returned HTTP 200 with matching titles from the home PC. No new installation or credentials required. Playback on the Samsung and individual program language/availability remain to be checked. Anime Vision and Anime Vision Classics were excluded because their streams returned HTTP 504.
+
+## 0.4.8
+Adds the entire live Spanish-language IPTV-org playlist (2,462 entries when counted on 2026-12-09), using the upstream URL rather than a static copy. Added once upon launching IPTV from Living in the eligible default profile. Preserves existing curated, Chilean and other user playlists and their settings. Channel count may change; availability and individual playback are not guaranteed. Category metadata is retained by the upstream playlist.

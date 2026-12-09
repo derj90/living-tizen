@@ -13,7 +13,7 @@ const p=storage({'stremiok.profiles':JSON.stringify({list:[{slot:'',kids:true}]}
 const multi=storage({'stremiok.profiles':JSON.stringify({list:[{slot:''},{slot:'p2'}]})});assert.equal(c.seedIPTV(multi),'profiles');
 c.launchStremio();assert.equal(events[0][0],10);assert.equal(events[0][1].module,'npm/stremiok');timers.shift()();assert.equal(events[1][0],4);
 installed={fullName:'npm/stremiok',version:'2.4.23',packageType:'app',appPath:'http://127.0.0.1:8081/module/npm%2Fstremiok/tizenbrew.html',keys:['Guide'],serviceFile:'service/index.js'};
-c.launchStremio();assert.equal(events[2][0],5);assert.equal(events[2][1],installed);assert.equal(keys[0],'Guide');assert.equal(JSON.parse(c.localStorage.getItem(k)).length,3);timers.shift()();assert.equal(c.location.href,installed.appPath);
+c.launchStremio();assert.equal(events[2][0],5);assert.equal(events[2][1],installed);assert.equal(keys[0],'Guide');assert.equal(JSON.parse(c.localStorage.getItem(k)).length,4);timers.shift()();assert.equal(c.location.href,installed.appPath);
 console.log('PASS: seed 2 playlists, preserve existing/deleted lists, protect profile boundaries, install, launch and keys');
 
 assert.equal(c.seedEntertainment(b),'seeded');
@@ -40,3 +40,12 @@ c.seriesPage=0;c.tile=(label,mark,cls,desc,run)=>({label,run});c.render=()=>{};c
 assert.equal(c.seriesTiles().length,10);c.seriesTiles()[9].run();assert.equal(c.seriesPage,1);
 assert.equal(c.seriesTiles().length,10);c.seriesTiles()[9].run();assert.equal(c.seriesPage,0);
 console.log('PASS: two navigable pages of nine series plus navigation');
+
+assert.equal(c.seedFullSpanish(b),'seeded');
+assert.equal(JSON.parse(b.getItem(k))[0].id,'mine');
+assert.equal(JSON.parse(b.getItem(k))[1].url,'https://iptv-org.github.io/iptv/languages/spa.m3u');
+assert.equal(c.seedFullSpanish(b),'existing');
+assert.equal(JSON.parse(b.getItem(k)).length,2);
+b.setItem(k,existing);assert.equal(c.seedFullSpanish(b),'existing');assert.equal(b.getItem(k),existing);
+assert.equal(c.seedFullSpanish(p),'profiles');assert.equal(c.seedFullSpanish(multi),'profiles');
+console.log('PASS: full Spanish playlist migration, idempotence, deletion and profile preservation');
