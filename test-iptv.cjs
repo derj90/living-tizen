@@ -13,5 +13,16 @@ const p=storage({'stremiok.profiles':JSON.stringify({list:[{slot:'',kids:true}]}
 const multi=storage({'stremiok.profiles':JSON.stringify({list:[{slot:''},{slot:'p2'}]})});assert.equal(c.seedIPTV(multi),'profiles');
 c.launchStremio();assert.equal(events[0][0],10);assert.equal(events[0][1].module,'npm/stremiok');timers.shift()();assert.equal(events[1][0],4);
 installed={fullName:'npm/stremiok',version:'2.4.23',packageType:'app',appPath:'http://127.0.0.1:8081/module/npm%2Fstremiok/tizenbrew.html',keys:['Guide'],serviceFile:'service/index.js'};
-c.launchStremio();assert.equal(events[2][0],5);assert.equal(events[2][1],installed);assert.equal(keys[0],'Guide');assert.equal(JSON.parse(c.localStorage.getItem(k)).length,2);timers.shift()();assert.equal(c.location.href,installed.appPath);
+c.launchStremio();assert.equal(events[2][0],5);assert.equal(events[2][1],installed);assert.equal(keys[0],'Guide');assert.equal(JSON.parse(c.localStorage.getItem(k)).length,3);timers.shift()();assert.equal(c.location.href,installed.appPath);
 console.log('PASS: seed 2 playlists, preserve existing/deleted lists, protect profile boundaries, install, launch and keys');
+
+assert.equal(c.seedEntertainment(b),'seeded');
+assert.equal(JSON.parse(b.getItem(k))[1].id,'mine');
+assert.equal(c.seedEntertainment(b),'existing');
+assert.equal(JSON.parse(b.getItem(k)).length,2);
+b.setItem(k,existing);assert.equal(c.seedEntertainment(b),'existing');assert.equal(b.getItem(k),existing);
+assert.equal(c.seedEntertainment(p),'profiles');assert.equal(c.seedEntertainment(multi),'profiles');
+const lines=fs.readFileSync('entretenimiento.m3u','utf8').trim().split(/\r?\n/);
+assert.equal(lines[0],'#EXTM3U');assert.equal(lines.length,25);
+for(let i=1;i<lines.length;i+=2){assert.ok(lines[i].startsWith('#EXTINF'));assert.ok(lines[i+1].startsWith('https://'));}
+console.log('PASS: entertainment migration, dedupe, deletion preservation, profile isolation, curated M3U');

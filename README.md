@@ -19,3 +19,6 @@ Restores the known working 0.4.0 menu and original installed TizenTube launch pa
 
 ## 0.4.4
 Adds the IPTV tile in Living. Opens the installed StremioK module or requests its installation through TizenBrew. On first launch from Living, an empty single/default profile receives two public M3U sources (M3U.CL Chile and TDTChannels); existing playlists and multiple/kids profiles are not changed. The one-time marker respects later deletion. Seeding is restricted to the shared TizenBrew origin and StremioK 2.4.x. No account credentials or paid services are included. Regional availability and individual streams vary. Physical TV validation pending. Tests: node test-iptv.cjs; node test-bootstrap.cjs.
+
+## 0.4.5
+Adds a curated 12-channel entertainment M3U, verified to return HLS manifests from the home PC on 2026-12-09 (not full TV playback). Source discovery: iptv-org/iptv Spanish playlist; free FAST and broadcaster streams only. Existing playlists are preserved and the new playlist is inserted once for an eligible single profile when IPTV is opened. Adds an official Pluto TV Chile shortcut (native app if available, otherwise Tizen web launch; TV support unverified). No third-party Pluto session redirector or geographic bypass is included.
