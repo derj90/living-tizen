@@ -10,3 +10,6 @@ Local inline SVG brand-style artwork and redesigned tiles, no remote icon servic
 
 ## 0.4.1
 Adds an opt-in TizenTube return-gesture trial in Settings. Normal TizenTube remains unchanged. The trial loads a pinned GPL-3.0 fork bundle; short Return stays native and repeated Return held for 1.1 seconds navigates to the installed v0.3.0 Living bootstrap. Source: https://github.com/derj90/living-tizentube/tree/living-return. Physical remote and navigation still require on-TV validation.
+
+## 0.4.2
+TizenTube defaults to the patched module. Ordinary Return is preserved; Return when the YouTube guide has focus and native exit commands navigate to the general TizenBrew menu. Settings retains the original module. Physical TV validation remains pending. No persistent autolaunch setting is changed.
