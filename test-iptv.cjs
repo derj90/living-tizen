@@ -26,3 +26,12 @@ const lines=fs.readFileSync('entretenimiento.m3u','utf8').trim().split(/\r?\n/);
 assert.equal(lines[0],'#EXTM3U');assert.equal(lines.length,25);
 for(let i=1;i<lines.length;i+=2){assert.ok(lines[i].startsWith('#EXTINF'));assert.ok(lines[i+1].startsWith('https://'));}
 console.log('PASS: entertainment migration, dedupe, deletion preservation, profile isolation, curated M3U');
+assert.equal(c.seriesChannels.length,10);
+assert.equal(new Set(c.seriesChannels.map(x=>x[1])).size,10);
+let launched=[];
+c.tizen.ApplicationControl=function(op,url){this.url=url;};
+c.tizen.application={launchAppControl:control=>launched.push(control.url)};
+c.launchPlutoPage('30117');
+assert.equal(launched[0],'https://pluto.tv/latam/watch/live-tv/30117/');
+c.launchPlutoPage('bad');assert.equal(launched.length,1);
+console.log('PASS: official series URLs and allowed channel IDs');

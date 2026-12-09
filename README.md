@@ -22,3 +22,6 @@ Adds the IPTV tile in Living. Opens the installed StremioK module or requests it
 
 ## 0.4.5
 Adds a curated 12-channel entertainment M3U, verified to return HLS manifests from the home PC on 2026-12-09 (not full TV playback). Source discovery: iptv-org/iptv Spanish playlist; free FAST and broadcaster streams only. Existing playlists are preserved and the new playlist is inserted once for an eligible single profile when IPTV is opened. Adds an official Pluto TV Chile shortcut (native app if available, otherwise Tizen web launch; TV support unverified). No third-party Pluto session redirector or geographic bypass is included.
+
+## 0.4.6
+Adds a Series 24/7 submenu of ten official Pluto TV LATAM channel pages. Each was checked from the home PC for an HTTP 200 and matching page title on 2026-12-09. These are official web player shortcuts, not standalone IPTV streams. TV browser playback and app-control support are not yet validated. Return in the submenu takes the user to the Living home; full Pluto TV remains in Settings. Existing IPTV lists and YouTube launch unchanged.
