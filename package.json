@@ -1,6 +1,6 @@
 {
   "name": "living-tizen",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "packageType": "app",
   "appName": "Living Estable",
   "description": "Living with a stable update channel and recovery controls.",

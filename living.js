@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var grid=document.getElementById('grid'),status=document.getElementById('status'),index=0,apps=[],modules=[],tiles=[],ws=null,waitLaunch=null, settings=false,series=false,seriesPage=0;
+var grid=document.getElementById('grid'),status=document.getElementById('status'),index=0,apps=[],modules=[],tiles=[],ws=null,waitLaunch=null, settings=false;
 var artwork={"YouTube":"<svg viewBox=\"0 0 120 76\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"12\" y=\"6\" width=\"96\" height=\"64\" rx=\"18\" fill=\"#ff0033\"/><path d=\"M50 22L79 38 50 54Z\" fill=\"white\"/></svg>","TizenTube":"<svg viewBox=\"0 0 120 76\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"8\" width=\"86\" height=\"60\" rx=\"16\" fill=\"#ff3855\"/><path d=\"M42 23L69 38 42 53Z\" fill=\"white\"/><circle cx=\"94\" cy=\"58\" r=\"17\" fill=\"#13273c\" stroke=\"#b5d9f2\" stroke-width=\"2\"/><path d=\"M85 58L91 64 103 51\" fill=\"none\" stroke=\"#b5d9f2\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","Netflix":"<svg viewBox=\"0 0 120 76\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M34 5H48V69L34 72ZM72 5H86V72L72 69Z\" fill=\"#b20710\"/><path d=\"M34 5H48L86 72 72 69Z\" fill=\"#e50914\"/></svg>","Spotify":"<svg viewBox=\"0 0 120 76\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"60\" cy=\"38\" r=\"35\" fill=\"#1ed760\"/><g fill=\"none\" stroke=\"#11251b\" stroke-linecap=\"round\"><path d=\"M37 30Q62 23 84 35\" stroke-width=\"6\"/><path d=\"M40 41Q61 35 80 45\" stroke-width=\"5\"/><path d=\"M43 51Q60 46 76 54\" stroke-width=\"4\"/></g></svg>","Prime Video":"<svg viewBox=\"0 0 160 76\" xmlns=\"http://www.w3.org/2000/svg\"><text x=\"80\" y=\"37\" fill=\"#fff\" font-family=\"Arial,sans-serif\" font-size=\"28\" font-weight=\"bold\" text-anchor=\"middle\">prime video</text><path d=\"M47 49Q79 69 116 47M105 47L119 44 115 57\" fill=\"none\" stroke=\"#42bfff\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","Disney+":"<svg viewBox=\"0 0 160 76\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M27 25Q78 -8 132 25\" fill=\"none\" stroke=\"#64d7ff\" stroke-width=\"3\" stroke-linecap=\"round\"/><text x=\"80\" y=\"51\" fill=\"white\" font-family=\"Georgia,serif\" font-style=\"italic\" font-size=\"30\" font-weight=\"bold\" text-anchor=\"middle\">Disney+</text></svg>","Internet":"<svg viewBox=\"0 0 120 76\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"#a4d5ff\" stroke-width=\"3\"><circle cx=\"60\" cy=\"38\" r=\"30\"/><ellipse cx=\"60\" cy=\"38\" rx=\"14\" ry=\"30\"/><path d=\"M30 38H90M36 21Q60 32 84 21M36 55Q60 44 84 55\"/></g></svg>","Ajustes":"<svg viewBox=\"0 0 120 76\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"translate(60 38)\" fill=\"none\" stroke=\"#e0edfb\" stroke-width=\"7\" stroke-linecap=\"square\"><circle r=\"22\"/><path d=\"M0 -33V-25M0 25V33M-33 0H-25M25 0H33M-23 -23L-18 -18M18 18L23 23M-23 23L-18 18M18 -18L23 -23\"/><circle r=\"7\" stroke-width=\"4\"/></g></svg>"};
 var skin=document.createElement('style');skin.textContent="body{background:#090e18}.screen{background:radial-gradient(ellipse at 85% 0%,#203e56 0%,transparent 52%),radial-gradient(ellipse at 0% 100%,#1c2943 0%,transparent 52%),#0b1220;padding:5vh 6vw}.small{font-size:1.65vh;letter-spacing:.2em;color:#91b2c9}h1{font-size:6.5vh;letter-spacing:-.07em}#clock{font-size:5.1vh}#date{font-size:2vh}.intro{margin:5vh 0 2.5vh;font-size:2.8vh;color:#dce7f4}.tile{height:21vh;border-radius:1.3vw;border:2px solid rgba(255,255,255,.1);padding:2vh 1.35vw;background:#182536;box-shadow:0 7px 18px rgba(0,0,0,.18);transition:transform .12s,border-color .12s}.tile.selected{border-color:#eff8ff;box-shadow:0 0 0 3px rgba(152,207,255,.22),0 10px 24px rgba(0,0,0,.4);transform:scale(1.045);position:relative;z-index:2}.mark{height:9vh;display:flex;align-items:center;font-size:4.4vh}.mark svg{display:block;width:100%;height:8.5vh;max-width:12vw}.name{font-size:2.4vh;letter-spacing:-.02em}.sub{font-size:1.6vh;color:#b7c8d8;margin-top:.5vh}.tile.yt{background:#211a24}.tile.net{background:#17191f}.tile.prime{background:#12314a}.tile.music{background:#13372d}.tile.disney{background:#172750}.tile.tools{background:#253248}.tile.tube{background:#41212c}.tile.iptv{background:#263154}.living-home .tile{width:calc(20% - 1.4vw)}.footer{font-size:1.8vh;bottom:3.5vh}.footer span:first-child{color:#8ca6bd}#status{color:#bdcbdc}.tile.selected .sub{color:#e3edf7}";document.head.appendChild(skin);
 function msg(s){status.textContent=s;}
@@ -59,23 +59,27 @@ function seedFullSpanish(storage){
   storage.setItem(marker,'1');return 'seeded';
  }catch(e){return 'unavailable';}
 }
-var seriesChannels=[
- ['Hey Arnold!','30117'],['South Park','28880'],['Bob Esponja','31869'],['Rugrats','30607'],['Avatar: Aang','29662'],['Naruto','30606'],['Kenan y Kel','19171'],['iCarly','30122'],['Daria','28893'],['Nickelodeon clásico','31736'],['One Piece','31323'],['Las Tortugas Ninja','31171'],['MacGyver','30345'],['Star Trek','28753'],['CSI: Miami','19723'],['NCIS','19701'],['Series Retro','29380'],['Misterios sin resolver','30577']
-];
-function launchPlutoPage(id){
- var url=id?'https://pluto.tv/latam/watch/live-tv/'+id+'/':'https://pluto.tv/cl/';
- if(id&&!seriesChannels.some(function(c){return c[1]===id;}))return;
+// Add the series group to StremioK, not a separate browser launcher.
+function seedSeries(storage){
+ var key='stremiok.iptv.playlists', marker='living.iptv.series.v1';
  try{
-  var control=new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view',url,'text/html',null);
-  tizen.application.launchAppControl(control,null,function(){msg('Abriendo Pluto TV Chile');},function(){msg('El navegador no pudo abrir este canal.');});
- }catch(e){msg('El navegador no pudo abrir este canal.');}
+  if(storage.getItem(marker))return 'existing';
+  var profiles=JSON.parse(storage.getItem('stremiok.profiles')||'null');
+  if(profiles&&(!Array.isArray(profiles.list)||profiles.list.length!==1||profiles.list[0].slot!==''||profiles.list[0].kids))return 'profiles';
+  var raw=storage.getItem(key), list=raw===null?[]:JSON.parse(raw);
+  if(!Array.isArray(list))return 'existing';
+  var url='https://raw.githubusercontent.com/derj90/living-tizen/main/series-247.m3u';
+  if(!list.some(function(p){return p&&p.url===url;})){
+   list.unshift({id:'plivingseries',name:'Living · Series 24/7',url:url});
+   storage.setItem(key,JSON.stringify(list));
+  }
+  storage.setItem(marker,'1');return 'seeded';
+ }catch(e){return 'unavailable';}
 }
 function launchPluto(){
  if(nativeApp(/pluto/i)){launchNative(/pluto/i);return;}
- launchPlutoPage();
+ msg('Pluto TV no está instalado. Los canales están en IPTV.');
 }
-function openSeries(){series=true;seriesPage=0;settings=false;index=0;render();}
-function seriesTiles(){var page=seriesChannels.slice(seriesPage*9,seriesPage*9+9).map(function(c){return tile(c[0],'▶','iptv','Pluto TV · canal en vivo',function(){launchPlutoPage(c[1]);});});page.push(tile(seriesPage?'Anterior':'Más canales',seriesPage?'←':'→','tools','Página '+(seriesPage+1)+'/2',function(){seriesPage=seriesPage?0:1;index=0;render();}));return page;}
 function launchStremio(){
  if(!ws||ws.readyState!==1){msg('TizenBrew no está conectado');return;}
  var m=mod(/stremiok/i);
@@ -90,6 +94,7 @@ function launchStremio(){
   result=seedIPTV(localStorage);
   seedEntertainment(localStorage);
   seedFullSpanish(localStorage);
+  seedSeries(localStorage);
  }
  try{(m.keys||[]).forEach(function(k){try{tizen.tvinputdevice.registerKey(k);}catch(e){}});}catch(e){}
  if(send(5,m)){
@@ -101,13 +106,13 @@ function exitTV(){try{tizen.application.getCurrentApplication().exit();}catch(e)
 function livingModule(){var current='';try{current=decodeURIComponent(location.pathname.split('/')[2]||'');}catch(e){}for(var i=0;i<modules.length;i++){var m=modules[i];if(m.fullName===current&&/^gh\/derj90\/living-tizen(?:@[^/]+)?$/.test(current))return m;}return null;}
 function setStart(enable){var m=enable?livingModule():null;if(enable&&!m){msg('No se encontró esta versión de Living en TizenBrew');return false;}if(!send(10,{action:'autolaunch',module:m?m.fullName:''}))return false;msg(enable?'Inicio de Living solicitado. Verificar al reabrir.':'Inicio automático desactivado: solicitud enviada.');return true;}
 function backToBrew(){if(!setStart(false))return;msg('Volviendo a TizenBrew. Si se cierra, vuelve a abrirlo.');setTimeout(function(){if(history.length>1){history.back();}else{exitTV();}},700);}
-function goBack(){if(series){series=false;settings=false;}else{settings=!settings;}index=0;render();}
+function goBack(){settings=!settings;index=0;render();}
 function updateCheck(){if(window.LivingUpdate)window.LivingUpdate.check();else msg('El canal estable no está activo');}
 function updateRollback(){if(window.LivingUpdate&&confirm('¿Volver a la última versión de respaldo?'))window.LivingUpdate.rollback();}
-function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.8';}
+function currentVersion(){return window.LivingUpdate?window.LivingUpdate.version():'0.4.9';}
 
 function tile(label,mark,cls,desc,fn){return {label:label,mark:mark,cls:cls,desc:desc,run:fn};}
-function render(){tiles=series?seriesTiles():settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback),tile('Pluto TV','▶','iptv','Abrir catálogo completo',launchPluto)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('IPTV','▣','iptv',mod(/stremiok/i)?'StremioK · televisión en directo':'Instalar StremioK',launchStremio),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Series 24/7','▶','iptv','Canales dedicados a tus series',openSeries),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=series?'Series 24/7 · '+(seriesPage+1)+'/2 · Atrás para volver':settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';grid.className=settings?'grid':'grid living-home';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}
+function render(){tiles=settings?[tile('Inicio Living','▶','music','Activar inicio en TizenBrew',function(){setStart(true);}),tile('Desactivar inicio','○','tools','Volver al menú al abrir TizenBrew',function(){setStart(false);}),tile('Menú TizenBrew','↩','tools','Desactivar inicio y regresar',backToBrew),tile('Salir a Samsung','⏻','tools','Cerrar Living',exitTV),tile('Volver a Living','⌂','tools','Menú de entretenimiento',goBack),tile('Actualizar','↻','tools','Buscar versión estable',updateCheck),tile('Versión anterior','↶','tools','Recuperar respaldo',updateRollback),tile('Pluto TV','▶','iptv','Abrir catálogo completo',launchPluto)]:[tile('TizenTube','▶','tube',mod(/tizentube/i)?'Módulo disponible':'Requiere módulo instalado',launchTube),tile('IPTV','▣','iptv',mod(/stremiok/i)?'StremioK · Series 24/7 y TV en directo':'Instalar StremioK',launchStremio),tile('Netflix','N','net','Series y películas',function(){launchNative(/netflix/i);}),tile('Prime Video','prime','prime','Series y películas',function(){launchNative(/prime video/i);}),tile('Spotify','♫','music','Música y podcasts',function(){launchNative(/spotify/i);}),tile('Disney+','Disney+','disney','Películas y series',function(){launchNative(/disney/i);}),tile('YouTube','▶','yt','Aplicación oficial',function(){launchNative(/^youtube$/i);}),tile('Internet','◎','tools','Navegador de la TV',function(){launchNative(/internet|browser/i);}),tile('Ajustes','⚙','tools','Inicio y menú TizenBrew',goBack)];document.querySelector('.intro').textContent=settings?'Living '+currentVersion()+' · Configuración':'¿Qué quieres ver?';grid.innerHTML='';grid.className=settings?'grid':'grid living-home';tiles.forEach(function(t,i){var el=document.createElement('div');el.className='tile '+t.cls;el.setAttribute('tabindex','0');var a=document.createElement('div');a.className='mark';if(artwork[t.label]){a.innerHTML=artwork[t.label];}else{a.textContent=t.mark;}var b=document.createElement('div'),c=document.createElement('div'),d=document.createElement('div');c.className='name';c.textContent=t.label;d.className='sub';d.textContent=t.desc;b.appendChild(c);b.appendChild(d);el.appendChild(a);el.appendChild(b);el.onclick=function(){focus(i);t.run();};grid.appendChild(el);});focus(index);}
 function focus(i){index=Math.max(0,Math.min(tiles.length-1,i));for(var j=0;j<grid.children.length;j++)grid.children[j].classList.toggle('selected',j===index);}
 document.addEventListener('keydown',function(e){var k=e.keyCode;if(k===37){focus(index-1);}else if(k===39){focus(index+1);}else if(k===38){focus(index-(settings?4:5));}else if(k===40){focus(index+(settings?4:5));}else if(k===13){tiles[index].run();}else if(k===10009||k===27||k===403){goBack();}else{return;}e.preventDefault();});
 render();

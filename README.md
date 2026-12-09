@@ -31,3 +31,6 @@ Cross-referenced IPTV-org Spanish playlist with animation, classic, comedy, seri
 
 ## 0.4.8
 Adds the entire live Spanish-language IPTV-org playlist (2,462 entries when counted on 2026-12-09), using the upstream URL rather than a static copy. Added once upon launching IPTV from Living in the eligible default profile. Preserves existing curated, Chilean and other user playlists and their settings. Channel count may change; availability and individual playback are not guaranteed. Category metadata is retained by the upstream playlist.
+
+## 0.4.9
+Removes the separate Series 24/7 browser submenu. Adds the 18 corresponding public Pluto TV LATAM channels to StremioK as a single M3U group named Series 24/7, using URLs from IPTV-org's Spanish playlist. Each official channel page and the corresponding HLS master and media playlist responded from the home PC; physical Samsung playback is not verified. The third-party upstream redirects may change or fail, and regional availability may vary. No tokens or session URLs are stored. All existing playlists and user settings are preserved.
