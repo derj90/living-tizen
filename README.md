@@ -13,3 +13,6 @@ Adds an opt-in TizenTube return-gesture trial in Settings. Normal TizenTube rema
 
 ## 0.4.2
 TizenTube defaults to the patched module. Ordinary Return is preserved; Return when the YouTube guide has focus and native exit commands navigate to the general TizenBrew menu. Settings retains the original module. Physical TV validation remains pending. No persistent autolaunch setting is changed.
+
+## 0.4.3
+Restores the known working 0.4.0 menu and original installed TizenTube launch path. Removes experimental Return navigation from the stable channel following a reported black screen. No autolaunch changes. Cold-start behavior of TizenBrew itself remains separate and requires physical TV verification.
