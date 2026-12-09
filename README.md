@@ -17,3 +17,5 @@ La actualización y salida devuelven aceptación, no confirmación de la acción
 Esta rama no modifica channel.json ni publica una versión estable.
 Validación: node --check living.js; node test-receiver.cjs; node test-bootstrap.cjs.
 Pendiente: emparejamiento seguro, prueba física en Samsung y conexión del cliente MCP.
+
+Instalación de prueba independiente: agregar gh/derj90/living-tizen@v0.5.0-preview.1 en TizenBrew. La vista de prueba carga directamente living.js y no consulta el canal estable. No activar inicio automático.

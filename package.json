@@ -1,9 +1,9 @@
 {
-  "name": "living-tizen",
-  "version": "0.4.0",
+  "name": "living-tizen-preview",
+  "version": "0.5.0-preview.1",
   "packageType": "app",
-  "appName": "Living Estable",
-  "description": "Living with a stable update channel and recovery controls.",
+  "appName": "Living MCP (Prueba)",
+  "description": "Independent opt-in remote-control preview; stable channel untouched.",
   "appPath": "index.html",
   "keys": [
     "ColorF0Red",
