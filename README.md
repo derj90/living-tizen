@@ -37,3 +37,6 @@ Removes the separate Series 24/7 browser submenu. Adds the 18 corresponding publ
 
 ## 0.4.10
 Adds two live upstream M3U catalogs to the same StremioK IPTV browser: Plex Mexico (277 entries) and Samsung TV Plus Spain (195 entries) via BuddyChewChew/app-m3u-generator. Counts as of 2026-12-09, not unique or guaranteed playable. Seven sampled HLS responses succeeded on the home PC; Plex Mr. Bean returned 404. Catalog regions and individual channel audio may differ. Existing lists are preserved. No separate app, server or account required for the playlist integration. FastChannels is a server-based aggregator and was not installed. IPTVListaLibre and Nexonic were reviewed but not added in this release to avoid further redundant catalogs.
+
+## 0.4.11
+Adds Public Domain Movies (official Stremio addon) and Internet Archive Movies & Shows as VOD addons in the same StremioK default profile. Preserves all previously installed addons and IPTV lists, including Cinemeta/OpenSubtitles defaults when no list was saved. The official manifest and 34-item first catalog page responded from the home PC; a sample public-domain film MP4 from Archive.org returned HTTP 206. Series playback, other titles, audio languages and Samsung playback remain unverified. These are public-domain/archive sources, not a comprehensive modern film/series subscription.

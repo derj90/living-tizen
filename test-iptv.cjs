@@ -56,3 +56,17 @@ assert.equal(JSON.parse(extra.getItem(k)).length,3);
 extra.setItem(k,existing);assert.equal(c.seedMoreCatalogs(extra),'existing');assert.equal(extra.getItem(k),existing);
 assert.equal(c.seedMoreCatalogs(p),'profiles');assert.equal(c.seedMoreCatalogs(multi),'profiles');
 console.log('PASS: two additional FAST catalogs, no duplicates, user choices preserved');
+
+const ak='stremiok.addons',vod=storage();
+assert.equal(c.seedVod(vod),'seeded');
+assert.equal(JSON.parse(vod.getItem(ak)).length,4);
+assert.equal(JSON.parse(vod.getItem(ak))[0],'https://v3-cinemeta.strem.io/manifest.json');
+assert.equal(c.seedVod(vod),'existing');
+const custom=storage({[ak]:'["https://example.org/manifest.json"]'});
+assert.equal(c.seedVod(custom),'seeded');
+assert.equal(JSON.parse(custom.getItem(ak))[0],'https://example.org/manifest.json');
+assert.equal(JSON.parse(custom.getItem(ak)).length,3);
+custom.setItem(ak,'[]');assert.equal(c.seedVod(custom),'existing');assert.equal(custom.getItem(ak),'[]');
+assert.equal(c.seedVod(p),'profiles');assert.equal(c.seedVod(multi),'profiles');
+assert.equal(JSON.parse(c.localStorage.getItem(ak)).length,4);
+console.log('PASS: VOD addon defaults, existing choices and profile preservation');
